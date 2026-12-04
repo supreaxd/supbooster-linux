@@ -55,7 +55,6 @@ pub fn assess_health(account: &Account) -> HealthStatus {
 }
 
 /// Steam Web API ile ban durumunu sorgular (API anahtarı gereklidir)
-#[cfg(target_os = "windows")]
 pub fn check_steam_bans(steam_id: u64, api_key: &str) -> Result<(bool, bool), String> {
     use reqwest::blocking::Client;
     let client = Client::builder()
@@ -83,7 +82,3 @@ pub fn check_steam_bans(steam_id: u64, api_key: &str) -> Result<(bool, bool), St
     }
 }
 
-#[cfg(not(target_os = "windows"))]
-pub fn check_steam_bans(_steam_id: u64, _api_key: &str) -> Result<(bool, bool), String> {
-    Err("Windows dışında desteklenmiyor".to_string())
-}

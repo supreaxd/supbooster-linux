@@ -20,16 +20,22 @@ fn key_path() -> PathBuf {
     crate::paths::config_dir().join("secret.key")
 }
 
+fn load_key() -> Option<[u8; 32]> {
+    let bytes = std::fs::read(key_path()).ok()?;
+    if bytes.len() != 32 {
+        return None;
+    }
+    let mut key = [0u8; 32];
+    key.copy_from_slice(&bytes);
+    Some(key)
+}
+
 fn load_or_create_key() -> Option<[u8; 32]> {
-    let path = key_path();
-    if let Ok(bytes) = std::fs::read(&path) {
-        if bytes.len() == 32 {
-            let mut key = [0u8; 32];
-            key.copy_from_slice(&bytes);
-            return Some(key);
-        }
+    if let Some(key) = load_key() {
+        return Some(key);
     }
 
+    let path = key_path();
     let mut key = [0u8; 32];
     getrandom::getrandom(&mut key).ok()?;
 
@@ -47,14 +53,7 @@ fn load_or_create_key() -> Option<[u8; 32]> {
         }
         Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {
             // Another instance won the race; use its key.
-            let bytes = std::fs::read(&path).ok()?;
-            if bytes.len() == 32 {
-                let mut existing = [0u8; 32];
-                existing.copy_from_slice(&bytes);
-                Some(existing)
-            } else {
-                None
-            }
+            load_key()
         }
         Err(_) => None,
     }
@@ -92,6 +91,12 @@ pub fn encrypt_string(plaintext: &str) -> String {
     if plaintext.trim().is_empty() {
         return plaintext.to_string();
     }
+    // Never double-encrypt a value that could not be decrypted (for example
+    // after a lost key file). Keeping the original ciphertext allows recovery
+    // if the correct key is restored later.
+    if plaintext.starts_with("enc:") {
+        return plaintext.to_string();
+    }
     match load_or_create_key() {
         Some(key) => match encrypt_with_key(&key, plaintext) {
             Ok(value) => value,
@@ -115,7 +120,11 @@ pub fn decrypt_string(ciphertext: &str) -> String {
     if !ciphertext.starts_with("enc:") {
         return ciphertext.to_string();
     }
-    let Some(key) = load_or_create_key() else {
+    let Some(key) = load_key() else {
+        crate::logger::log_warn(
+            "Credential key file is missing or invalid; encrypted values cannot be decrypted. \
+             Restore ~/.config/SupBoost/secret.key to recover them.",
+        );
         return ciphertext.to_string();
     };
     decrypt_with_key(&key, ciphertext).unwrap_or_else(|| {

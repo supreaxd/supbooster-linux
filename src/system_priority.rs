@@ -251,7 +251,8 @@ pub fn set_sleep_prevention(enable: bool) {
         if guard.is_some() {
             return;
         }
-        let child = Command::new("systemd-inhibit")
+        let mut command = Command::new("systemd-inhibit");
+        command
             .args([
                 "--what=sleep:idle",
                 "--who=SupBoost",
@@ -262,8 +263,21 @@ pub fn set_sleep_prevention(enable: bool) {
             ])
             .stdin(Stdio::null())
             .stdout(Stdio::null())
-            .stderr(Stdio::null())
-            .spawn();
+            .stderr(Stdio::null());
+
+        // If SupBoost crashes, the inhibitor process must not keep the system
+        // awake forever. PDEATHSIG reaps it when the parent disappears.
+        unsafe {
+            use std::os::unix::process::CommandExt;
+            command.pre_exec(|| {
+                if libc::prctl(libc::PR_SET_PDEATHSIG, libc::SIGTERM) != 0 {
+                    return Err(std::io::Error::last_os_error());
+                }
+                Ok(())
+            });
+        }
+
+        let child = command.spawn();
 
         match child {
             Ok(child) => {
