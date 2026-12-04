@@ -17,24 +17,26 @@ static LOW_PERF_ACTIVE: AtomicBool = AtomicBool::new(false);
 static SLEEP_INHIBITOR: Mutex<Option<Child>> = Mutex::new(None);
 static SLEEP_INHIBIT_WARNED: AtomicBool = AtomicBool::new(false);
 
-fn set_nice(nice: i32) {
-    unsafe {
-        let _ = libc::setpriority(libc::PRIO_PROCESS, 0, nice);
-    }
+fn set_nice(nice: i32) -> bool {
+    unsafe { libc::setpriority(libc::PRIO_PROCESS, 0, nice) == 0 }
 }
 
 /// Sets the process nice level: "Normal" = 0, "BelowNormal" = 10, "Idle" = 19.
-/// Ignored while the night low-performance mode is active.
+///
+/// Linux only lets an unprivileged process raise its nice value, not lower it
+/// again. A failed change is logged and takes effect after the next restart.
 pub fn set_process_priority(priority: &str) {
-    if is_low_performance_active() {
-        return;
-    }
     let nice = match priority {
         "BelowNormal" => 10,
         "Idle" => 19,
         _ => 0,
     };
-    set_nice(nice);
+    if !set_nice(nice) {
+        crate::logger::log_warn(&format!(
+            "Could not set process priority to nice {nice}; an unprivileged process can only \
+             raise its nice value. Restart SupBoost to apply the configured priority."
+        ));
+    }
 }
 
 /// Night low-performance mode is active.
@@ -194,9 +196,10 @@ pub fn recover_power_scheme_on_startup() {
 
 /// Enables or disables night low-performance mode.
 ///
-/// Enabling lowers the process nice level to 19 and switches the system power
-/// profile to `power-saver`. Disabling restores the previous profile; the
-/// caller re-applies the configured process priority.
+/// Enabling switches the system power profile to `power-saver` and reduces the
+/// UI refresh rate. Process priority is intentionally not changed here:
+/// unprivileged Linux processes cannot lower their nice value again, so doing
+/// that on a schedule would leave the app throttled for the rest of the day.
 pub fn set_low_performance_mode(enable: bool) {
     if enable == is_low_performance_active() {
         if !enable {
@@ -206,18 +209,17 @@ pub fn set_low_performance_mode(enable: bool) {
         return;
     }
 
-    set_nice(if enable { 19 } else { 0 });
     LOW_PERF_ACTIVE.store(enable, Ordering::SeqCst);
 
     if enable {
         power_profiles::activate();
         crate::logger::log_info(
-            "🌙 Night low-performance mode ON — nice 19 and system power saving enabled.",
+            "?? Night low-performance mode ON - power saving profile and reduced UI refresh enabled.",
         );
     } else {
         power_profiles::restore();
         crate::logger::log_info(
-            "☀️ Night low-performance mode OFF — previous power profile restored.",
+            "?? Night low-performance mode OFF - previous power profile restored.",
         );
     }
 }

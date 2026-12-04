@@ -41,6 +41,25 @@ jobs:
       - name: Build release
         run: cargo build --release --locked
 
+      - name: Install headless test dependencies
+        run: |
+          sudo apt-get install -y --no-install-recommends xvfb libgl1-mesa-dri
+
+      - name: Headless smoke test
+        env:
+          RUST_BACKTRACE: "1"
+        run: |
+          set +e
+          dbus-run-session -- xvfb-run -a timeout --signal=TERM 25s \
+            ./target/release/supbooster --minimized > /tmp/supbooster-smoke.log 2>&1
+          code=$?
+          echo "smoke exit code: $code"
+          cat /tmp/supbooster-smoke.log || true
+          case "$code" in
+            0|124|143) ;;
+            *) echo "headless smoke test failed"; exit 1 ;;
+          esac
+
       - name: Package release tarball
         run: ./packaging/build-release.sh --no-build
 
