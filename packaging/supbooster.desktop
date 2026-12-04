@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=SupBoost
+GenericName=Steam Booster
+Comment=Steam game boosting and inventory manager
+Exec=supbooster
+Icon=supbooster
+Terminal=false
+Categories=Utility;Game;
+Keywords=steam;boost;inventory;
+StartupNotify=false
+StartupWMClass=supbooster

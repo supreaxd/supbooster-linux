@@ -1,0 +1,164 @@
+# SupBoost for Linux
+
+A native Linux port of [SupBoost / SteamHourBooster](https://github.com/supreaxd/SteamHourBooster).
+The UI remains egui/eframe; the Windows platform layer has been replaced with
+freedesktop/Linux equivalents.
+
+The Windows build is still maintained in the original project and is not
+affected by this repository.
+
+## Features
+
+- Multi-account Steam boosting with per-account schedules, game rotation,
+  dynamic status titles, auto-reconnect and Steam Guard login.
+- Inventory browser, My Listings, card drops, smart auto-sell, trade rules and
+  auto-repricing with live Steam Community Market prices.
+- Account health, live logs (CSV/TXT export), configuration backup/import/export
+  and CSV exports.
+- StatusNotifierItem tray icon, close-to-tray, always-on-top, compact mode and
+  a borderless custom title bar.
+- Night low-performance mode through `powerprofilesctl` (Power Profiles Daemon).
+- Prevents automatic suspend during boosting with `systemd-inhibit`.
+- Desktop notifications through `notify-send`.
+- XDG autostart (`~/.config/autostart/supbooster.desktop`).
+- Credentials encrypted with ChaCha20-Poly1305. The random key is stored in
+  `~/.config/SupBoost/secret.key` with mode `0600`.
+
+## Requirements
+
+- Linux x86_64 with X11 or Wayland.
+- Rust stable and Cargo (install from <https://rustup.rs>).
+- Build dependencies:
+
+  **Debian / Ubuntu**
+  ```bash
+  sudo apt install build-essential pkg-config \
+    libxkbcommon-dev libwayland-dev libx11-dev \
+    libxcursor-dev libxrandr-dev libxi-dev libgl1-mesa-dev
+  ```
+
+  **Fedora**
+  ```bash
+  sudo dnf install gcc gcc-c++ make pkgconf-pkg-config \
+    libxkbcommon-devel wayland-devel libX11-devel \
+    libXcursor-devel libXrandr-devel libXi-devel mesa-libGL-devel
+  ```
+
+  **Arch Linux**
+  ```bash
+  sudo pacman -S base-devel pkgconf libxkbcommon wayland \
+    libx11 libxcursor libxrandr libxi mesa
+  ```
+
+- Optional runtime tools:
+  - `zenity` or `kdialog` for native file dialogs.
+  - `notify-send` for desktop notifications.
+  - `powerprofilesctl` for night low-performance mode.
+  - `systemd-inhibit` (systemd) for sleep prevention.
+
+## Build and run
+
+```bash
+cargo build --release
+./target/release/supbooster
+```
+
+For development:
+
+```bash
+cargo run
+cargo test
+```
+
+## Install
+
+The install script installs a per-user binary, icon and desktop entry:
+
+```bash
+./packaging/install.sh
+```
+
+It builds a release binary automatically if `target/release/supbooster` is
+missing. Other options:
+
+```bash
+./packaging/install.sh --binary /path/to/supbooster
+./packaging/install.sh --uninstall
+```
+
+Installed paths:
+
+| What | Path |
+| --- | --- |
+| Binary | `~/.local/bin/supbooster` |
+| Desktop entry | `~/.local/share/applications/supbooster.desktop` |
+| Icon | `~/.local/share/icons/hicolor/256x256/apps/supbooster.png` |
+
+Make sure `~/.local/bin` is in your `PATH`.
+
+To build a portable tarball:
+
+```bash
+./packaging/build-release.sh
+# -> supbooster-linux-x86_64.tar.gz + .sha256
+```
+
+## Tray support
+
+The tray uses StatusNotifierItem over D-Bus (`ksni`), so it works natively on
+KDE Plasma and other SNI-aware desktops.
+
+- **GNOME:** install the *AppIndicator and KStatusNotifierItem Support*
+  extension.
+- If no SNI host is available, the app detects that at startup and keeps the
+  window in the taskbar. “Minimize to tray” falls back to a normal minimize so
+  the window can never become unreachable.
+
+## Where data is stored
+
+| Data | Path |
+| --- | --- |
+| Config | `${XDG_CONFIG_HOME:-~/.config}/SupBoost/booster_config.json` |
+| Encryption key | `${XDG_CONFIG_HOME:-~/.config}/SupBoost/secret.key` (`0600`) |
+| Logs | `${XDG_DATA_HOME:-~/.local/share}/SupBoost/logs/` |
+| Caches | `${XDG_DATA_HOME:-~/.local/share}/SupBoost/` |
+| Autostart | `${XDG_CONFIG_HOME:-~/.config}/autostart/supbooster.desktop` |
+
+Configs and DPAPI-encrypted credentials from the Windows build are not
+compatible. Re-enter account credentials after moving to Linux.
+
+## Windows → Linux mapping
+
+| Windows | Linux |
+| --- | --- |
+| DPAPI credential encryption | ChaCha20-Poly1305 with a `0600` key file |
+| Registry / Task Scheduler autostart | XDG `~/.config/autostart` entry |
+| `powercfg` night power plan | `powerprofilesctl set power-saver` with restore |
+| `SetThreadExecutionState` | `systemd-inhibit --mode=block sleep infinity` |
+| `Shell_NotifyIcon` tray | StatusNotifierItem via `ksni` |
+| `IFileDialog` | `zenity` / `kdialog` |
+| MessageBox notifications | `notify-send` (or a zenity info dialog) |
+| DWM acrylic / HyperGlass | solid themed surface (HyperGlass fallback) |
+| In-place `.exe` updater | disabled; update with `packaging/install.sh` or packages |
+
+## Notes and limitations
+
+- HyperGlass compositor blur is Windows-only. The theme keeps its tint and
+  contrast controls but renders on a solid surface.
+- The in-app updater is disabled. Release updates are performed by replacing
+  the installed binary (the install script does this) or through a distribution
+  package.
+- Global hotkeys are limited to the focused application window (for example
+  `Ctrl+Q` to close/minimize). Wayland does not expose global hotkeys to
+  ordinary applications.
+- Steam automation can violate the Steam Subscriber Agreement. Use at your own
+  risk. This project is not affiliated with Valve Corporation.
+
+## CI
+
+`.github/workflows/linux.yml` builds and tests on Ubuntu 24.04 and uploads a
+release tarball artifact.
+
+## License
+
+MIT. See [LICENSE](LICENSE).

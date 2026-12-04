@@ -1,0 +1,29 @@
+# Rust / Cargo
+/target/
+**/target/
+# Cargo.lock is committed: this is an application, not a library.
+
+# IDE & editor
+.idea/
+.vscode/
+*.iml
+*.swp
+*.swo
+*~
+
+# OS generated
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Local user data / credentials
+booster_config.json
+accounts.json
+*.log
+*.bak
+secret.key
+
+# Local agent / scratch files (never push)
+GEMINI.md
+MEMORY.md
+edit_inv.py
