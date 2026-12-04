@@ -23,7 +23,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             build-essential pkg-config \
-            libxkbcommon-dev libwayland-dev libx11-dev \
+            libxkbcommon-dev libxkbcommon-x11-0 libwayland-dev libx11-dev \
             libxcursor-dev libxrandr-dev libxi-dev libgl1-mesa-dev
 
       - name: Install Rust
@@ -56,9 +56,13 @@ jobs:
           echo "smoke exit code: $code"
           cat /tmp/supbooster-smoke.log || true
           case "$code" in
-            0|124|143) ;;
-            *) echo "headless smoke test failed"; exit 1 ;;
+            124|143) ;;
+            *) echo "headless smoke test failed (unexpected exit code)"; exit 1 ;;
           esac
+          if grep -qi "panicked at" /tmp/supbooster-smoke.log; then
+            echo "headless smoke test failed (panic detected)"
+            exit 1
+          fi
 
       - name: Package release tarball
         run: ./packaging/build-release.sh --no-build

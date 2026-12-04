@@ -33,20 +33,20 @@ Windows-версия по-прежнему развивается в исход�
   **Debian / Ubuntu**
   ```bash
   sudo apt install build-essential pkg-config \
-    libxkbcommon-dev libwayland-dev libx11-dev \
+    libxkbcommon-dev libxkbcommon-x11-0 libwayland-dev libx11-dev \
     libxcursor-dev libxrandr-dev libxi-dev libgl1-mesa-dev
   ```
 
   **Fedora**
   ```bash
   sudo dnf install gcc gcc-c++ make pkgconf-pkg-config \
-    libxkbcommon-devel wayland-devel libX11-devel \
+    libxkbcommon-devel libxkbcommon-x11 wayland-devel libX11-devel \
     libXcursor-devel libXrandr-devel libXi-devel mesa-libGL-devel
   ```
 
   **Arch Linux**
   ```bash
-  sudo pacman -S base-devel pkgconf libxkbcommon wayland \
+  sudo pacman -S base-devel pkgconf libxkbcommon libxkbcommon-x11 wayland \
     libx11 libxcursor libxrandr libxi mesa
   ```
 

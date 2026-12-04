@@ -73,6 +73,17 @@ if ((DO_UNINSTALL)); then
     exit 0
 fi
 
+# winit loads this at runtime; without it the binary panics before any window
+# can be created. It is a separate package on most distributions.
+if command -v ldconfig >/dev/null 2>&1; then
+    if ! ldconfig -p 2>/dev/null | grep -q 'libxkbcommon-x11.so'; then
+        echo "warning: libxkbcommon-x11 is missing; SupBoost will not start." >&2
+        echo "  Debian/Ubuntu: sudo apt install libxkbcommon-x11-0" >&2
+        echo "  Fedora:        sudo dnf install libxkbcommon-x11" >&2
+        echo "  Arch:          sudo pacman -S libxkbcommon-x11" >&2
+    fi
+fi
+
 if [[ ! -x "$BIN_SRC" ]]; then
     echo "Release binary not found; building ${APP_TITLE}..."
     (cd "$ROOT_DIR" && cargo build --release --locked)
