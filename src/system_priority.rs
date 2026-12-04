@@ -2,7 +2,7 @@
 //!
 //! The Windows build created a custom power plan with a 30% CPU cap. Linux
 //! exposes the equivalent through `powerprofilesctl` (Power Profiles Daemon,
-//! used by GNOME and KDE). When that daemon is unavailable only the per-process
+//! used by GNOME and KDE). When that daemon is unavailable only the per-thread
 //! nice level is applied, which needs no privileges.
 
 use std::path::PathBuf;
@@ -18,7 +18,29 @@ static SLEEP_INHIBITOR: Mutex<Option<Child>> = Mutex::new(None);
 static SLEEP_INHIBIT_WARNED: AtomicBool = AtomicBool::new(false);
 
 fn set_nice(nice: i32) -> bool {
-    unsafe { libc::setpriority(libc::PRIO_PROCESS, 0, nice) == 0 }
+    let mut all_ok = unsafe { libc::setpriority(libc::PRIO_PROCESS, 0, nice) == 0 };
+
+    // Linux nice values are per-thread, not per-process. Apply the change to
+    // every thread that already exists so the worker pool is throttled too.
+    // Threads spawned later inherit the nice value from their creator.
+    if let Ok(tasks) = std::fs::read_dir("/proc/self/task") {
+        for task in tasks.flatten() {
+            let Some(tid) = task
+                .file_name()
+                .to_str()
+                .and_then(|tid| tid.parse::<libc::id_t>().ok())
+            else {
+                continue;
+            };
+            if unsafe { libc::setpriority(libc::PRIO_PROCESS, tid, nice) } != 0
+                && std::io::Error::last_os_error().raw_os_error() != Some(libc::ESRCH)
+            {
+                all_ok = false;
+            }
+        }
+    }
+
+    all_ok
 }
 
 /// Sets the process nice level: "Normal" = 0, "BelowNormal" = 10, "Idle" = 19.
@@ -113,7 +135,7 @@ mod power_profiles {
             clear_restore();
             crate::logger::log_warn(
                 "⚠ Night mode: powerprofilesctl is unavailable or rejected `power-saver`; \
-                 app-level nice throttling is still active.",
+                 reduced UI refresh is still active.",
             );
         }
     }

@@ -62,10 +62,27 @@ fn main() -> eframe::Result<()> {
     // Do not create an invisible top-level window on Linux: without a
     // StatusNotifier host there would be no way to bring it back. The app
     // minimizes/hides itself on the first frame when a tray is available.
-    let options = eframe::NativeOptions {
+    let mut options = eframe::NativeOptions {
         viewport,
         ..Default::default()
     };
+
+    // winit 0.30 cannot hide windows or apply always-on-top on Wayland. Under a
+    // Wayland session XWayland is normally available, so prefer the X11
+    // backend whenever a display is present; pure-Wayland sessions still fall
+    // back to Wayland. Set SUPBOOSTER_BACKEND=wayland to opt out.
+    #[cfg(target_os = "linux")]
+    {
+        let wayland_requested = std::env::var("SUPBOOSTER_BACKEND")
+            .map(|backend| backend.eq_ignore_ascii_case("wayland"))
+            .unwrap_or(false);
+        if !wayland_requested && std::env::var_os("DISPLAY").is_some() {
+            options.event_loop_builder = Some(Box::new(|builder| {
+                use winit::platform::x11::EventLoopBuilderExtX11;
+                builder.with_x11();
+            }));
+        }
+    }
 
     eframe::run_native(
         "SupBoost",

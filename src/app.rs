@@ -145,7 +145,11 @@ impl SteamBoosterApp {
             logger::log_info("Auto-start: All accounts started boosting automatically on launch.");
         }
 
-        logger::log_info(&format!("SupBooster v0.4 started. {} accounts loaded.", config.accounts.len()));
+        logger::log_info(&format!(
+            "SupBooster v{} started. {} accounts loaded.",
+            env!("CARGO_PKG_VERSION"),
+            config.accounts.len()
+        ));
 
         // Cleanup old executables from previous updates
         crate::updater::cleanup_old_executable();

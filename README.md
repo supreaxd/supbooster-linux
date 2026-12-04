@@ -26,7 +26,9 @@ affected by this repository.
 
 ## Requirements
 
-- Linux x86_64 with X11 or Wayland.
+- Linux x86_64 with X11 or Wayland. The app prefers X11 (XWayland under a
+  Wayland session) whenever `DISPLAY` is available; see
+  [Display backend](#display-backend-x11--wayland).
 - Rust stable and Cargo (install from <https://rustup.rs>).
 - Build dependencies:
 
@@ -50,6 +52,8 @@ affected by this repository.
     libx11 libxcursor libxrandr libxi mesa
   ```
 
+- `libxkbcommon-x11-0` (Debian/Ubuntu), `libxkbcommon-x11` (Fedora/Arch) is
+  required at runtime by the X11 backend. The install script checks for it.
 - Optional runtime tools:
   - `zenity` or `kdialog` for native file dialogs.
   - `notify-send` for desktop notifications.
@@ -102,6 +106,17 @@ To build a portable tarball:
 ./packaging/build-release.sh
 # -> supbooster-linux-x86_64.tar.gz + .sha256
 ```
+
+## Display backend (X11 / Wayland)
+
+On Linux the app prefers X11 whenever `DISPLAY` is set, including Wayland
+sessions where XWayland is available. The winit Wayland backend cannot hide or
+restore windows and ignores always-on-top requests, so close-to-tray, the tray
+“Open SupBoost” action and always-on-top only work reliably through X11.
+
+- Force Wayland anyway: `SUPBOOSTER_BACKEND=wayland supbooster`
+- Pure Wayland without XWayland (no `DISPLAY`): the app starts on Wayland, but
+  hiding the window and always-on-top are not available.
 
 ## Tray support
 

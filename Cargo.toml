@@ -35,6 +35,10 @@ ksni = { version = "0.3", default-features = false, features = ["blocking", "tok
 chacha20poly1305 = "0.10"
 getrandom = "0.2"
 
+# Direct dependency so the Linux entry point can force the X11 backend through
+# `EventLoopBuilderExtX11`. eframe already depends on the same winit version.
+winit = { version = "0.30", default-features = false, features = ["x11"] }
+
 [profile.release]
 opt-level = 3
 lto = true

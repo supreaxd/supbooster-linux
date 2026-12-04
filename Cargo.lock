@@ -4414,6 +4414,7 @@ dependencies = [
  "steam-vent-proto-common",
  "steam-vent-proto-steam",
  "tokio",
+ "winit",
 ]
 
 [[package]]
