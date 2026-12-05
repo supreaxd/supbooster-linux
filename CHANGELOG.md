@@ -1,5 +1,17 @@
 # Changelog
 
+## v1.5.4 (2026-12-05)
+### PC Connection
+- **Account transfer (PC → phone):** new `accounts.transfer` method returns
+  each account's Steam session token, Steam Guard secrets, profile fields and
+  game list so the Android app's **Import from PC** action can add them.
+  Accounts added by QR code (no password) work because the phone logs in with
+  the same session token.
+- Passwords are never exported. The method requires the `full` remote scope,
+  the phone asks for confirmation, and each transfer is written to the audit log.
+
+---
+
 ## v1.5.3 (2026-12-05)
 ### Mobile Connection (PC -> phone)
 - **New `MOBILE` tab** in the sidebar: connect to the SupBoost Android app,

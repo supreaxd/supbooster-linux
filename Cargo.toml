@@ -1,6 +1,6 @@
-[package]
+﻿[package]
 name = "supbooster-linux"
-version = "1.5.3"
+version = "1.5.4"
 edition = "2021"
 description = "SupBoost - native Linux Steam booster and inventory manager"
 license = "MIT"
@@ -54,3 +54,4 @@ strip = true
 
 [patch.crates-io]
 steam-vent = { path = "crates/steam-vent" }
+

@@ -26,9 +26,12 @@ affected by this repository.
 - **Mobile Connection (v1.5.3):** connect to the SupBoost Android app and
   control it from the desktop. Pair once with a six-digit code; the link is
   TLS 1.2+ with SHA-256 certificate pinning.
-- **PC Connection (v1.5.3):** an optional TLS server so the Android app can
+- **PC Connection (v1.5.4):** an optional TLS server so the Android app can
   control this PC (status, accounts, settings, logs and actions). Off by
-  default; enable it in **Settings -> PC Connection**.
+  default; enable it in **Settings -> PC Connection**. **Account transfer:**
+  the phone's **PC -> Accounts -> Import from PC** copies accounts with their
+  Steam session tokens and Guard secrets (never passwords), so QR-only accounts
+  keep boosting on the phone.
 
 ## Requirements
 
@@ -117,15 +120,15 @@ To build a portable tarball:
 
 ```bash
 ./packaging/build-deb.sh
-# -> dist/supbooster_1.5.3_amd64.deb
-sudo apt install ./dist/supbooster_1.5.3_amd64.deb
+# -> dist/supbooster_1.5.4_amd64.deb
+sudo apt install ./dist/supbooster_1.5.4_amd64.deb
 ```
 
 Every GitHub release includes the source archive, the portable tarball and the
 `.deb` package, so a normal install only needs:
 
 ```bash
-sudo apt install ./supbooster_1.5.3_amd64.deb
+sudo apt install ./supbooster_1.5.4_amd64.deb
 ```
 
 ## Display backend (X11 / Wayland)
