@@ -716,6 +716,18 @@ pub struct AppSettings {
     pub scheduled_autosell_enabled: bool,
     #[serde(default = "default_sched_autosell_hour")]
     pub scheduled_autosell_hour: u8,
+
+    // --- Phone -> PC remote control server (v1.5.3) ---
+    #[serde(default)]
+    pub remote_host_enabled: bool,
+    #[serde(default = "default_remote_host_port")]
+    pub remote_host_port: u16,
+    #[serde(default = "default_true")]
+    pub remote_host_confirm_destructive: bool,
+}
+
+fn default_remote_host_port() -> u16 {
+    8765
 }
 
 fn default_startup_delay_secs() -> u64 {
@@ -927,6 +939,9 @@ impl Default for AppSettings {
             scheduled_consolidate_hour: default_sched_consolidate_hour(),
             scheduled_autosell_enabled: false,
             scheduled_autosell_hour: default_sched_autosell_hour(),
+            remote_host_enabled: false,
+            remote_host_port: default_remote_host_port(),
+            remote_host_confirm_destructive: true,
         }
     }
 }
@@ -1019,7 +1034,14 @@ impl AppConfig {
     }
 
     pub fn save(&self) {
+        let previous = get_global_settings();
+        let changed = serde_json::to_string(&previous).ok()
+            != serde_json::to_string(&self.settings).ok();
         update_global_settings(&self.settings);
+        if changed {
+            crate::remote_host::bump_settings_rev();
+        }
+        crate::remote_host::apply_settings(&self.settings);
         let path = Self::config_path();
 
         // Mevcut config'in yedeğini al (.bak)

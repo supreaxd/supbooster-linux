@@ -23,6 +23,12 @@ affected by this repository.
 - XDG autostart (`~/.config/autostart/supbooster.desktop`).
 - Credentials encrypted with ChaCha20-Poly1305. The random key is stored in
   `~/.config/SupBoost/secret.key` with mode `0600`.
+- **Mobile Connection (v1.5.3):** connect to the SupBoost Android app and
+  control it from the desktop. Pair once with a six-digit code; the link is
+  TLS 1.2+ with SHA-256 certificate pinning.
+- **PC Connection (v1.5.3):** an optional TLS server so the Android app can
+  control this PC (status, accounts, settings, logs and actions). Off by
+  default; enable it in **Settings -> PC Connection**.
 
 ## Requirements
 
@@ -105,6 +111,21 @@ To build a portable tarball:
 ```bash
 ./packaging/build-release.sh
 # -> supbooster-linux-x86_64.tar.gz + .sha256
+```
+
+### Debian / Ubuntu package (.deb)
+
+```bash
+./packaging/build-deb.sh
+# -> dist/supbooster_1.5.3_amd64.deb
+sudo apt install ./dist/supbooster_1.5.3_amd64.deb
+```
+
+Every GitHub release includes the source archive, the portable tarball and the
+`.deb` package, so a normal install only needs:
+
+```bash
+sudo apt install ./supbooster_1.5.3_amd64.deb
 ```
 
 ## Display backend (X11 / Wayland)

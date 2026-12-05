@@ -16,6 +16,8 @@ mod notifications;
 mod paths;
 mod ping;
 mod qr_auth;
+mod remote;
+mod remote_host;
 mod steam;
 mod system_monitor;
 mod system_priority;

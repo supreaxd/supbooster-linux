@@ -27,3 +27,9 @@ secret.key
 GEMINI.md
 MEMORY.md
 edit_inv.py
+
+# Build output / release artifacts
+/dist/
+*.tar.gz
+*.deb
+

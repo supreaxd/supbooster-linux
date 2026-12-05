@@ -1015,6 +1015,214 @@ impl SettingsView {
                 }
             });
 
+            // ─── PC CONNECTION (phone controls this PC) ───
+            ThemeEngine::card_frame(theme_mode, &colors).show(ui, |ui| {
+                let muted = muted_text(theme_mode);
+                ui.label(
+                    RichText::new(strings.pick(
+                        "PC Connection",
+                        "PC Bağlantısı",
+                        "Подключение к ПК",
+                    ))
+                    .font(FontId::proportional(14.5))
+                    .strong(),
+                );
+                ui.add_space(4.0);
+                ui.label(
+                    RichText::new(strings.pick(
+                        "Let the SupBoost phone app control this PC. The PC runs a TLS server; pair once with the code below.",
+                        "SupBoost telefon uygulamasının bu PC'yi yönetmesine izin ver. PC bir TLS sunucusu çalıştırır; aşağıdaki kodla bir kez eşleştir.",
+                        "Разрешить приложению SupBoost на телефоне управлять этим ПК. ПК запускает TLS-сервер; сопряжение по коду ниже.",
+                    ))
+                    .font(FontId::proportional(11.0))
+                    .color(muted),
+                );
+                ui.add_space(6.0);
+
+                ui.checkbox(
+                    &mut settings.remote_host_enabled,
+                    RichText::new(strings.pick(
+                        "Enable phone remote control",
+                        "Telefondan uzaktan yönetimi aç",
+                        "Включить удалённое управление",
+                    ))
+                    .font(FontId::proportional(12.0)),
+                );
+                ui.horizontal_wrapped(|ui| {
+                    ui.label(
+                        RichText::new(strings.pick("Port:", "Port:", "Порт:"))
+                            .font(FontId::proportional(11.5)),
+                    );
+                    let mut port = settings.remote_host_port as u32;
+                    if ui
+                        .add(egui::DragValue::new(&mut port).speed(1.0).range(1024..=65535))
+                        .changed()
+                    {
+                        settings.remote_host_port = port as u16;
+                    }
+                    ui.checkbox(
+                        &mut settings.remote_host_confirm_destructive,
+                        RichText::new(strings.pick(
+                            "Ask before destructive actions",
+                            "Yıkıcı işlemlerde onay sor",
+                            "Спрашивать перед опасными действиями",
+                        ))
+                        .font(FontId::proportional(11.5)),
+                    );
+                });
+
+                let status = crate::remote_host::status();
+                ui.add_space(4.0);
+                if let Some(error) = &status.last_error {
+                    ui.label(
+                        RichText::new(format!("! {error}"))
+                            .font(FontId::proportional(11.0))
+                            .color(Color32::from_rgb(255, 110, 100)),
+                    );
+                }
+                if status.enabled {
+                    if status.running {
+                        ui.label(
+                            RichText::new(strings.pick(
+                                "Server running",
+                                "Sunucu çalışıyor",
+                                "Сервер работает",
+                            ))
+                            .font(FontId::proportional(11.5))
+                            .color(Color32::from_rgb(80, 225, 130)),
+                        );
+                    } else {
+                        ui.label(
+                            RichText::new(strings.pick(
+                                "Server starting...",
+                                "Sunucu başlıyor...",
+                                "Сервер запускается...",
+                            ))
+                            .font(FontId::proportional(11.5))
+                            .color(Color32::from_rgb(255, 200, 80)),
+                        );
+                    }
+                    if let Some(code) = &status.pair_code {
+                        ui.horizontal(|ui| {
+                            ui.label(
+                                RichText::new(strings.pick(
+                                    "Pairing code:",
+                                    "Eşleştirme kodu:",
+                                    "Код сопряжения:",
+                                ))
+                                .font(FontId::proportional(12.0)),
+                            );
+                            ui.label(
+                                RichText::new(code)
+                                    .font(FontId::monospace(20.0))
+                                    .strong()
+                                    .color(accent),
+                            );
+                            ui.label(
+                                RichText::new(format!(
+                                    "{}:{:02}",
+                                    status.pair_seconds_left / 60,
+                                    status.pair_seconds_left % 60
+                                ))
+                                .font(FontId::proportional(10.5))
+                                .color(muted),
+                            );
+                        });
+                    }
+                    if ui
+                        .button(
+                            RichText::new(strings.pick(
+                                "New pairing code",
+                                "Yeni eşleştirme kodu",
+                                "Новый код сопряжения",
+                            ))
+                            .font(FontId::proportional(11.5)),
+                        )
+                        .clicked()
+                    {
+                        crate::remote_host::rotate_pair_code();
+                    }
+                    if let Some(fingerprint) = &status.fingerprint {
+                        ui.label(
+                            RichText::new(format!(
+                                "TLS: {}",
+                                crate::remote::format_fingerprint(fingerprint)
+                            ))
+                            .font(FontId::monospace(10.0))
+                            .color(muted),
+                        );
+                    }
+                    if !status.lan_addrs.is_empty() {
+                        ui.label(
+                            RichText::new(format!(
+                                "{} {}",
+                                strings.pick("Address:", "Adres:", "Адрес:"),
+                                status.lan_addrs.join(", ")
+                            ))
+                            .font(FontId::monospace(10.0))
+                            .color(muted),
+                        );
+                    }
+                    ui.label(
+                        RichText::new(format!("ID: {}", status.server_id))
+                            .font(FontId::monospace(10.0))
+                            .color(muted),
+                    );
+                    ui.label(
+                        RichText::new(strings.pick(
+                            "If the phone cannot connect over Wi-Fi, allow SupBoost through the system firewall (TCP inbound on this port).",
+                            "Telefon Wi-Fi üzerinden bağlanamıyorsa sistem güvenlik duvarında SupBoost'a izin ver (bu portta TCP gelen).",
+                            "Если телефон не подключается по Wi-Fi, разрешите SupBoost в брандмауэре системы (входящий TCP на этом порту).",
+                        ))
+                        .font(FontId::proportional(10.0))
+                        .color(muted),
+                    );
+                    ui.add_space(4.0);
+                    if status.devices.is_empty() {
+                        ui.label(
+                            RichText::new(strings.pick(
+                                "No paired phones yet.",
+                                "Henüz eşleşmiş telefon yok.",
+                                "Нет сопряжённых телефонов.",
+                            ))
+                            .font(FontId::proportional(11.0))
+                            .color(muted),
+                        );
+                    } else {
+                        let mut revoke: Option<String> = None;
+                        let mut trust_change: Option<(String, bool)> = None;
+                        for device in &status.devices {
+                            ui.horizontal_wrapped(|ui| {
+                                ui.label(
+                                    RichText::new(format!("{} ({})", device.name, device.id))
+                                        .font(FontId::proportional(11.0)),
+                                );
+                                let label = if device.trusted {
+                                    strings.pick("trusted", "güvenilir", "доверенный")
+                                } else {
+                                    strings.pick("not trusted", "güvenilir değil", "не доверенный")
+                                };
+                                if ui.small_button(label).clicked() {
+                                    trust_change = Some((device.id.clone(), !device.trusted));
+                                }
+                                if ui
+                                    .small_button(strings.pick("Revoke", "Kaldır", "Отозвать"))
+                                    .clicked()
+                                {
+                                    revoke = Some(device.id.clone());
+                                }
+                            });
+                        }
+                        if let Some((id, trusted)) = trust_change {
+                            crate::remote_host::set_device_trusted(&id, trusted);
+                        }
+                        if let Some(id) = revoke {
+                            crate::remote_host::revoke_device(&id);
+                        }
+                    }
+                }
+            });
+
             ui.add_space(12.0);
         });
     }

@@ -26,6 +26,7 @@ pub struct Strings {
     pub tab_settings: &'static str,
     pub tab_logs: &'static str,
     pub tab_debug: &'static str,
+    pub tab_mobile: &'static str,
 
     pub active_accounts: &'static str,
     pub guard_pending: &'static str,
@@ -264,6 +265,7 @@ pub fn get_strings(lang: Language) -> Strings {
             tab_settings: "Ayarlar",
             tab_logs: "Canlı Loglar",
             tab_debug: "Protokol / Debug",
+            tab_mobile: "MOBİL",
 
             active_accounts: "🟢 Aktif:",
             guard_pending: "🛡️ Guard Gerekli:",
@@ -480,6 +482,7 @@ pub fn get_strings(lang: Language) -> Strings {
             tab_settings: "Настройки",
             tab_logs: "Логи",
             tab_debug: "Протокол / Debug",
+            tab_mobile: "МОБИЛЬНЫЙ",
 
             active_accounts: "🟢 Активно:",
             guard_pending: "🛡️ Нужен Guard:",
@@ -696,6 +699,7 @@ pub fn get_strings(lang: Language) -> Strings {
             tab_settings: "Settings",
             tab_logs: "Live Logs",
             tab_debug: "Protocol / Debug",
+            tab_mobile: "MOBILE",
 
             active_accounts: "🟢 Active:",
             guard_pending: "🛡️ Guard Needed:",

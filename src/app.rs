@@ -13,6 +13,7 @@ use crate::ui::backdrop::DesktopBackdrop;
 use crate::ui::dashboard::DashboardView;
 use crate::ui::inventory::InventoryView;
 use crate::ui::logs::LogsView;
+use crate::ui::mobile::MobileView;
 use crate::ui::modals::ModalManager;
 use crate::ui::settings::SettingsView;
 use crate::ui::sidebar::{NavTab, Sidebar, SidebarAction};
@@ -49,6 +50,7 @@ pub struct SteamBoosterApp {
     trade_balance_view: TradeBalanceView,
     accounts_view: AccountsView,
     telegram_view: BotView,
+    mobile_view: MobileView,
     settings_view: SettingsView,
     global_search: String,
 
@@ -88,6 +90,7 @@ pub struct SteamBoosterApp {
 impl SteamBoosterApp {
     pub fn new(cc: &eframe::CreationContext<'_>, start_minimized: bool) -> Self {
         let config = AppConfig::load();
+        crate::remote_host::apply_settings(&config.settings);
         // Önceki oturum çökmüş/zorla kapatılmışsa gece modunun değiştirdiği
         // Windows güç planını geri yükle.
         crate::system_priority::recover_power_scheme_on_startup();
@@ -254,6 +257,7 @@ impl SteamBoosterApp {
             trade_balance_view: TradeBalanceView::new(),
             accounts_view: AccountsView::new(),
             telegram_view: BotView::new(),
+            mobile_view: MobileView::new(cc.egui_ctx.clone()),
             settings_view: SettingsView::new(),
             global_search: String::new(),
             tray_mgr,
@@ -1242,6 +1246,15 @@ impl eframe::App for SteamBoosterApp {
                         &strings,
                     );
                 }
+                NavTab::Mobile => {
+                    self.mobile_view.draw(
+                        ui,
+                        &self.runtime_accounts,
+                        &self.config.settings.custom_colors,
+                        self.config.settings.theme_mode,
+                        &strings,
+                    );
+                }
                 NavTab::Settings => {
                     self.settings_view.draw(
                         ui,
@@ -1331,6 +1344,7 @@ impl eframe::App for SteamBoosterApp {
     }
 
     fn on_exit(&mut self, _gl: Option<&eframe::glow::Context>) {
+        crate::remote_host::stop();
         // Gece modu açıksa sistem ayarlarını açıkça geri al.
         crate::system_priority::set_low_performance_mode(false);
         crate::system_priority::set_process_priority(&self.config.settings.process_priority);

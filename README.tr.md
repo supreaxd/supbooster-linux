@@ -22,6 +22,12 @@ Windows sürümü orijinal projede geliştirilmeye devam eder; bu depo onu etkil
 - XDG otomatik başlatma (`~/.config/autostart/supbooster.desktop`).
 - ChaCha20-Poly1305 ile şifrelenmiş kimlik bilgileri. Anahtar
   `~/.config/SupBoost/secret.key` dosyasında `0600` izinleriyle tutulur.
+- **Mobil Bağlantı (v1.5.3):** SupBoost Android uygulamasına bağlanıp onu
+  masaüstünden yönetin. Altı haneli kodla bir kez eşleştirin; bağlantı TLS 1.2+
+  ve SHA-256 sertifika pinleme ile korunur.
+- **PC Bağlantısı (v1.5.3):** Android uygulamasının bu PC'yi yönetmesi için
+  isteğe bağlı TLS sunucusu (durum, hesaplar, ayarlar, loglar ve aksiyonlar).
+  Varsayılan olarak kapalıdır; **Ayarlar -> PC Bağlantısı** bölümünden açılır.
 
 ## Gereksinimler
 
