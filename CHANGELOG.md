@@ -1,5 +1,37 @@
 # Changelog
 
+## v1.5.3 (2026-12-05)
+### Mobile Connection (PC -> phone)
+- **New `MOBILE` tab** in the sidebar: connect to the SupBoost Android app,
+  pin its TLS certificate and mirror its status, 90 settings fields, accounts,
+  logs and account import. Works over Wi-Fi, USB tethering, ADB forward and
+  Tailscale.
+- Pairing uses a six-digit one-time code; tokens are encrypted with the local
+  ChaCha20-Poly1305 key. Settings patches are conflict-checked with
+  `settings_rev` and secret fields stay masked.
+
+### PC Connection server (phone -> PC)
+- **Optional TLS server** so the Android app can control this PC. Enable it in
+  **Settings -> PC Connection**; off by default and it only listens while
+  enabled (port 8765 by default).
+- Six-digit pairing code with countdown and rotation, paired-device trust and
+  revoke, TLS fingerprint and LAN address display.
+- Same 4-byte length + UTF-8 JSON protocol over TLS 1.2+ with SHA-256
+  certificate pinning as the phone server. Status, accounts, settings, logs
+  and start/stop/restart, health, inventory, market, trade and free-game
+  actions are available.
+- Firewall note: on most distributions allow inbound TCP on the configured
+  port (`ufw allow 8765/tcp`, `firewall-cmd --add-port=8765/tcp`).
+
+### Packaging
+- Added `packaging/build-deb.sh` (`dist/supbooster_<version>_amd64.deb` plus a
+  `.sha256`) with dependencies and desktop entry.
+- GitHub Actions now builds, tests, packages a tarball and a `.deb`, and
+  publishes them as release assets for `v*` tags.
+- Settings schema labels, groups and enum options localized in EN/TR/RU.
+
+---
+
 ## Linux port (based on v1.5.1)
 
 ### Platform
