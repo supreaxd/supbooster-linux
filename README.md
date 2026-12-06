@@ -31,7 +31,9 @@ affected by this repository.
   default; enable it in **Settings -> PC Connection**. **Account transfer:**
   the phone's **PC -> Accounts -> Import from PC** copies accounts with their
   Steam session tokens and Guard secrets (never passwords), so QR-only accounts
-  keep boosting on the phone.
+  keep boosting on the phone. **v1.5.5** adds `accounts.import`: **Export to
+  PC** on the phone sends its accounts back to the PC, which adopts and starts
+  them without passwords.
 
 ## Requirements
 
@@ -120,15 +122,15 @@ To build a portable tarball:
 
 ```bash
 ./packaging/build-deb.sh
-# -> dist/supbooster_1.5.4_amd64.deb
-sudo apt install ./dist/supbooster_1.5.4_amd64.deb
+# -> dist/supbooster_1.5.5_amd64.deb
+sudo apt install ./dist/supbooster_1.5.5_amd64.deb
 ```
 
 Every GitHub release includes the source archive, the portable tarball and the
 `.deb` package, so a normal install only needs:
 
 ```bash
-sudo apt install ./supbooster_1.5.4_amd64.deb
+sudo apt install ./supbooster_1.5.5_amd64.deb
 ```
 
 ## Display backend (X11 / Wayland)

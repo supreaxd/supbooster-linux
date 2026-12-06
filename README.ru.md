@@ -101,8 +101,8 @@ cargo test
 
 ```bash
 ./packaging/build-deb.sh
-# -> dist/supbooster_1.5.3_amd64.deb
-sudo apt install ./dist/supbooster_1.5.3_amd64.deb
+# -> dist/supbooster_1.5.5_amd64.deb
+sudo apt install ./dist/supbooster_1.5.5_amd64.deb
 ```
 
 Каждый релиз GitHub содержит архив исходников, переносимый архив и пакет `.deb`.

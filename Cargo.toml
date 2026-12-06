@@ -1,6 +1,6 @@
 ﻿[package]
 name = "supbooster-linux"
-version = "1.5.4"
+version = "1.5.5"
 edition = "2021"
 description = "SupBoost - native Linux Steam booster and inventory manager"
 license = "MIT"

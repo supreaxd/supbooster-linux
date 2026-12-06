@@ -100,8 +100,8 @@ Taşınabilir arşiv:
 
 ```bash
 ./packaging/build-deb.sh
-# -> dist/supbooster_1.5.3_amd64.deb
-sudo apt install ./dist/supbooster_1.5.3_amd64.deb
+# -> dist/supbooster_1.5.5_amd64.deb
+sudo apt install ./dist/supbooster_1.5.5_amd64.deb
 ```
 
 Her GitHub sürümü kaynak arşivini, taşınabilir arşivi ve `.deb` paketini içerir.
